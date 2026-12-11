@@ -119,6 +119,10 @@
         success.textContent = SUCCESS;
         success.focus();
         success.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        /* Meta Pixel conversion; fbq exists only after cookie consent (js/consent.js). */
+        try {
+          window.fbq?.("track", "Lead");
+        } catch {}
       } else {
         const serverErrors = body?.errors && typeof body.errors === "object" ? body.errors : {};
         showErrors(Object.keys(serverErrors).length ? serverErrors : { form: GENERAL_ERROR });
