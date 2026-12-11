@@ -1,10 +1,13 @@
 /*
-  Cookie consent for Google Analytics. gtag.js is loaded only after "Akceptuję";
-  until then (and after "Odrzucam") no analytics cookies are set. The choice is kept
-  in localStorage; any [data-cookie-settings] button reopens the banner.
+  Cookie consent for Google Analytics and Meta Pixel. gtag.js and fbevents.js are
+  loaded only after "Akceptuję"; until then (and after "Odrzucam") neither sets cookies
+  or sends anything. That is also why there is no <noscript> pixel image: it would
+  fire without consent. The choice is kept in localStorage; any [data-cookie-settings]
+  button reopens the banner.
 */
 (() => {
   const GA_ID = "G-SH56F3CSJT";
+  const PIXEL_ID = "3024413481250378";
   const KEY = "cookie-consent";
 
   const read = () => {
@@ -35,16 +38,36 @@
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
     document.head.append(script);
+    loadPixel();
   };
 
-  /* Withdrawn consent: drop the _ga cookies on this domain and its parents. */
+  /* Meta's standard snippet, unminified: a queueing fbq() stub, then fbevents.js. */
+  const loadPixel = () => {
+    const fbq = function () {
+      if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+      else fbq.queue.push(arguments);
+    };
+    fbq.push = fbq;
+    fbq.loaded = true;
+    fbq.version = "2.0";
+    fbq.queue = [];
+    window.fbq = window._fbq = fbq;
+    fbq("init", PIXEL_ID);
+    fbq("track", "PageView");
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = "https://connect.facebook.net/en_US/fbevents.js";
+    document.head.append(script);
+  };
+
+  /* Withdrawn consent: drop the _ga and _fbp/_fbc cookies on this domain and its parents. */
   const clearAnalyticsCookies = () => {
     const parts = location.hostname.split(".");
     const domains = [""];
     for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join(".")}`);
     for (const cookie of document.cookie.split(";")) {
       const name = cookie.split("=")[0].trim();
-      if (!name.startsWith("_ga")) continue;
+      if (!/^_(ga|fbp|fbc)/.test(name)) continue;
       for (const domain of domains) {
         document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
       }
@@ -58,7 +81,8 @@
   banner.hidden = true;
   banner.innerHTML = `
     <p class="cookie-text">
-      Używamy plików cookies Google Analytics, aby tworzyć statystyki odwiedzin strony.
+      Używamy plików cookies Google Analytics, aby tworzyć statystyki odwiedzin strony,
+      oraz Meta Pixel, aby mierzyć skuteczność naszych reklam i dopasowywać je na Facebooku i Instagramie.
       Zostaną zapisane tylko za Twoją zgodą, którą możesz w każdej chwili wycofać.
       Szczegóły w <a href="polityka-prywatnosci.html">Polityce prywatności</a>.
     </p>
@@ -83,7 +107,7 @@
       loadAnalytics();
     } else if (wasGranted || loaded) {
       clearAnalyticsCookies();
-      /* gtag.js is already running on this page; a reload stops it. */
+      /* gtag.js and fbevents.js are already running on this page; a reload stops them. */
       location.reload();
     }
   });
