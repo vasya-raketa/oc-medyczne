@@ -34,13 +34,14 @@
     },
     (context) => {
       const { isMobile } = context.conditions;
-      const yCard = isMobile ? 16 : 30;
-      const yText = isMobile ? 16 : 20;
-      const duration = isMobile ? 0.55 : 0.8;
-      const lineDuration = isMobile ? 0.6 : 0.8;
-      const ease = "power3.out";
+      /* Long travel + a long expo tail: quick to appear, slow to settle. */
+      const yCard = isMobile ? 32 : 56;
+      const yText = isMobile ? 24 : 36;
+      const duration = isMobile ? 1 : 1.3;
+      const lineDuration = isMobile ? 1 : 1.2;
+      const ease = "expo.out";
       const view = {
-        start: "top 85%",
+        start: "top 88%",
         once: true,
         toggleActions: "play none none none",
       };
@@ -70,7 +71,7 @@
           onSplit(self) {
             return gsap.from(self.lines, {
               yPercent: 100,
-              stagger: 0.1,
+              stagger: 0.09,
               duration: lineDuration,
               ease,
               ...vars,
@@ -103,7 +104,7 @@
           scrollTrigger: { trigger: "#kontakt .contact-title", ...view },
         });
 
-        /* 3. Hero — on load, not on scroll. Sequence stays under ~1.2s. */
+        /* 3. Hero — on load, not on scroll. Overlapping steps; everything has started by 0.5s. */
         const heroHeading = document.querySelector(".hero-copy h1");
         const heroBadge = document.querySelector(".hero-titles .badge");
         const heroLead = document.querySelector(".hero-lead");
@@ -126,17 +127,17 @@
                 if (heroImage) {
                   tl.fromTo(
                     heroImage,
-                    { opacity: 0, scale: 1.04 },
-                    { opacity: 1, scale: 1, duration: 0.8, ease: "power2.out", clearProps: "transform" },
+                    { opacity: 0, scale: 1.06 },
+                    { opacity: 1, scale: 1, duration: 1.6, clearProps: "transform" },
                     0,
                   );
                 }
                 if (heroBadge) {
-                  tl.fromTo(heroBadge, { y: yText, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32 }, 0);
+                  tl.fromTo(heroBadge, { y: yText, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 0);
                 }
-                tl.from(self.lines, { yPercent: 100, duration: 0.5, stagger: 0.08 }, 0.12);
+                tl.from(self.lines, { yPercent: 100, duration: 1.2, stagger: 0.09 }, 0.08);
                 if (heroLead) {
-                  tl.fromTo(heroLead, { y: yText, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32 }, 0.5);
+                  tl.fromTo(heroLead, { y: yText, opacity: 0 }, { y: 0, opacity: 1, duration: 1.1 }, 0.32);
                 }
                 if (heroCta) {
                   tl.fromTo(
@@ -145,10 +146,10 @@
                     {
                       y: 0,
                       opacity: 1,
-                      duration: 0.3,
+                      duration: 1.1,
                       clearProps: "all",
                     },
-                    0.68,
+                    0.46,
                   );
                 }
                 return tl;
@@ -175,7 +176,7 @@
         } else {
           if (tabs.length) {
             gsap.from(tabs, {
-              x: -24,
+              x: -32,
               opacity: 0,
               stagger: 0.08,
               duration,
@@ -221,8 +222,8 @@
             gsap.from(rows, {
               y: isMobile ? 10 : 12,
               opacity: 0,
-              duration: duration * 0.75,
-              stagger: 0.05,
+              duration: duration * 0.8,
+              stagger: 0.04,
               ease,
               delay: 0.08,
               scrollTrigger: { trigger: table || group, ...view },
@@ -232,7 +233,7 @@
             gsap.from(card, {
               y: yText,
               opacity: 0,
-              scale: 0.97,
+              scale: 0.96,
               duration,
               ease,
               scrollTrigger: { trigger: card, ...view },
@@ -304,14 +305,14 @@
             pin: frame,
             pinSpacer: document.querySelector("[data-pin-spacer]"),
             pinSpacing: true,
-            scrub: 0.6,
+            scrub: 1,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 1,
             snap: {
               snapTo: 1 / (cards.length - 1),
-              duration: 0.3,
-              ease: "power1.inOut",
+              duration: { min: 0.25, max: 0.6 },
+              ease: "power2.inOut",
             },
           },
         });
