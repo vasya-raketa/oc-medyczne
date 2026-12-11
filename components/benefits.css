@@ -40,8 +40,8 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .benefits-tab:hover {
@@ -230,7 +230,7 @@
     grid-area: 1 / 1;
     min-height: calc(28.375rem * var(--k));
     transition:
-      opacity 0.2s ease,
+      opacity 0.45s ease,
       visibility 0s;
   }
 
@@ -238,8 +238,8 @@
     opacity: 0;
     visibility: hidden;
     transition:
-      opacity 0.2s ease,
-      visibility 0s 0.2s;
+      opacity 0.45s ease,
+      visibility 0s 0.45s;
   }
 
   .benefit-card-copy {

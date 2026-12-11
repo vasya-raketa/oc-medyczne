@@ -15,11 +15,15 @@
 .footer-bg {
   position: absolute;
   left: -27.375rem;
-  top: calc(50% + 14.9163rem);
+  /*
+    The glow is clipped at the image's bottom edge, so that edge must never sit above
+    the section's: frame position while the section is short, bottom-aligned once the
+    form makes it taller.
+  */
+  top: max(50% - 30.3337rem, 100% - 90.5rem);
   width: 144.75rem;
   height: 90.5rem;
   max-width: none;
-  transform: translateY(-50%);
   pointer-events: none;
 }
 
@@ -649,7 +653,7 @@
 
   .footer-bg {
     left: -21.215rem;
-    top: calc(50% + 11.5638rem);
+    top: max(50% - 23.5038rem, 100% - 70.1352rem);
     width: 112.1776rem;
     height: 70.1352rem;
   }
@@ -809,7 +813,7 @@
 
   .footer-bg {
     left: -27.375rem;
-    top: calc(50% + 14.9475rem);
+    top: max(50% - 30.3025rem, 100% - 90.5rem);
     width: 144.75rem;
     height: 90.5rem;
   }
@@ -959,10 +963,10 @@
 
   .footer-bg {
     left: 50%;
-    top: calc(50% + 0.0306rem);
+    top: max(50% - 28.0944rem, 100% - 56.25rem);
     width: 90rem;
     height: 56.25rem;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
   }
 
   .contact-inner {
