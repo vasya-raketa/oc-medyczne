@@ -270,15 +270,20 @@
 
       /*
         ≤767: when the Współpraca section's bottom edge meets the screen bottom, the
-        whole page frame above the contact section (.pin-viewport) freezes in place
-        and vertical scroll moves the cards 1 → 4. Then the page scrolls on.
+        whole page frame above the contact section (.pin-viewport) holds in place and
+        vertical scroll moves the cards 1 → 4. Then the page scrolls on.
+
+        The hold is CSS position: sticky (components/scroller.css), so the browser's
+        compositor does it and it cannot jitter or jump the way a scripted pin of a
+        frame this tall does on phones. JS only supplies the distance and scrubs x.
+        No scroll snapping: it drags the page after the finger lifts.
       */
-      const frame = document.querySelector("[data-pin-viewport]");
+      const spacer = document.querySelector("[data-pin-spacer]");
       const coop = document.querySelector("#wspolpraca");
       const clip = coop?.querySelector("[data-steps-pin]");
       const track = coop?.querySelector("[data-steps]");
       const cards = track ? [...track.children] : [];
-      if (isMobile && frame && clip && track && cards.length > 1) {
+      if (isMobile && spacer && clip && track && cards.length > 1) {
         /*
           Exact horizontal overflow. Not track.scrollWidth: with overflow visible it
           drops the trailing padding, so card 4 would overshoot the right gutter.
@@ -294,26 +299,24 @@
               clip.clientWidth,
           );
 
+        /* The spacer grows by the distance before ScrollTrigger measures anything. */
+        const setDistance = () => spacer.style.setProperty("--pin-distance", `${scrollDist()}px`);
+        spacer.classList.add("is-pinning");
+        setDistance();
+        ScrollTrigger.addEventListener("refreshInit", setDistance);
+
         const tween = gsap.to(track, {
           x: () => -scrollDist(),
           ease: "none",
+          force3D: true,
           scrollTrigger: {
             id: "coop-pin",
-            trigger: coop,
-            start: "bottom bottom",
-            end: () => `+=${scrollDist()}`,
-            pin: frame,
-            pinSpacer: document.querySelector("[data-pin-spacer]"),
-            pinSpacing: true,
-            scrub: 1,
-            anticipatePin: 1,
+            trigger: spacer,
+            start: () => `bottom-=${scrollDist()} bottom`,
+            end: "bottom bottom",
+            scrub: 0.5,
             invalidateOnRefresh: true,
             refreshPriority: 1,
-            snap: {
-              snapTo: 1 / (cards.length - 1),
-              duration: { min: 0.25, max: 0.6 },
-              ease: "power2.inOut",
-            },
           },
         });
 
@@ -327,6 +330,9 @@
         track.addEventListener("focusin", onCardFocus);
         cleanups.push(() => {
           track.removeEventListener("focusin", onCardFocus);
+          ScrollTrigger.removeEventListener("refreshInit", setDistance);
+          spacer.classList.remove("is-pinning");
+          spacer.style.removeProperty("--pin-distance");
           gsap.set(track, { clearProps: "transform" });
         });
       }

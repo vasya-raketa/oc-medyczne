@@ -68,9 +68,8 @@
   </head>
   <body>
     <!--
-      ≤767: GSAP pins this whole frame while the Współpraca cards scroll sideways. The
-      spacer is in the HTML (ScrollTrigger pinSpacer) so GSAP never moves the page —
-      moving it can freeze the ticker's animation in mobile Safari.
+      ≤767: this whole frame holds in place (position: sticky, see scroller.css) while
+      the Współpraca cards scroll sideways; animations.js adds the scroll length.
     -->
     <div class="pin-spacer-host" data-pin-spacer>
     <div class="pin-viewport" data-pin-viewport>
