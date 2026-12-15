@@ -40,7 +40,25 @@
   margin-inline: calc(var(--scroller-bleed, var(--section-padding-x)) * -1);
 }
 
+/*
+  The hold itself. animations.js sets .is-pinning and --pin-distance (the track's
+  horizontal overflow). The ::before adds that much scroll length above the frame,
+  and sticky bottom: 0 keeps the frame at the top of the spacer until its bottom
+  edge reaches the screen bottom, then holds it there for the extra length.
+*/
+.pin-spacer-host.is-pinning::before {
+  content: "";
+  display: block;
+  height: var(--pin-distance, 0px);
+}
+
+.pin-spacer-host.is-pinning > .pin-viewport {
+  position: sticky;
+  bottom: 0;
+}
+
 .scroller.is-pinned-scroll {
+  will-change: transform;
   margin-inline: 0;
   overflow: visible;
   overscroll-behavior-x: auto;
